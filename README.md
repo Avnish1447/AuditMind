@@ -1,4 +1,7 @@
-# Multi-Agent Recommendation System
+<h1 align="center">
+    AuditMind: An AI-Driven Cross-Sell Recommendation System for Intelligent Banking
+</h1>
+
 
 [![Contributions welcome](https://img.shields.io/badge/contributions-welcome-brightgreen.svg)](CONTRIBUTING.md)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
