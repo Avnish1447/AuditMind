@@ -36,8 +36,8 @@ flowchart TD
 ## Quickstart
 
 ```bash
-git clone <GITHUB_REPO_URL>
-cd multi-agent-recommender
+git clone https://github.com/VIT-Bhopal-AI-Innovators-Hub/AuditMind.git
+cd AuditMind
 cp .env.example .env
 
 python -m venv .venv
