@@ -1,4 +1,4 @@
-name: Backend and ML CI
+name: ML service CI
 
 on:
   pull_request:
@@ -13,12 +13,15 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+          cache: pip
+          cache-dependency-path: ml/requirements*.txt
       - name: Install dependencies
         run: |
           python -m pip install --upgrade pip
-          pip install -r backend/requirements.txt
-          pip install -r ml/requirements.txt
-          pip install -r llm/requirements.txt
+          pip install -r ml/requirements-dev.txt
+      - name: Check formatting
+        run: |
+          black --check ml llm tests
+          isort --check ml llm tests
       - name: Run tests
-        run: PYTHONPATH=backend:. pytest
-
+        run: PYTHONPATH=. pytest

@@ -2,7 +2,7 @@ services:
   postgres:
     image: postgres:16-alpine
     environment:
-      POSTGRES_DB: aih_recommender
+      POSTGRES_DB: auditmind
       POSTGRES_USER: postgres
       POSTGRES_PASSWORD: postgres
     ports:
@@ -10,23 +10,19 @@ services:
     volumes:
       - postgres_data:/var/lib/postgresql/data
 
-  backend:
+  ml-service:
     build:
-      context: ./backend
+      context: .
+      dockerfile: ml/Dockerfile
     environment:
-      DATABASE_URL: ${DATABASE_URL:-postgresql+psycopg://postgres:postgres@postgres:5432/aih_recommender}
+      LLM_PROVIDER: ${LLM_PROVIDER:-template}
       GROQ_API_KEY: ${GROQ_API_KEY:-}
       HUGGINGFACE_API_TOKEN: ${HUGGINGFACE_API_TOKEN:-}
-      MONGODB_URI: ${MONGODB_URI:-}
-    depends_on:
-      - postgres
     ports:
-      - "8000:8000"
-    volumes:
-      - ./backend:/app
-      - ./ml:/ml
-      - ./llm:/llm
+      - "8001:8001"
+
+  # backend (Spring Boot, port 8080) and frontend (Next.js, port 3000) services are
+  # added by their scaffolding issues; see issues/.
 
 volumes:
   postgres_data:
-

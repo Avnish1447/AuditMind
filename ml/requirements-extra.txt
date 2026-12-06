@@ -1,0 +1,5 @@
+# Optional model libraries. Heavy: not installed in CI or the service image by default.
+-r requirements.txt
+xgboost==3.0.2
+lightgbm==4.6.0
+tabpfn==2.1.1
