@@ -1,25 +1,27 @@
 # Contributing
 
-Thanks for helping build the Multi-Agent Recommendation System.
+Thanks for helping build AuditMind.
+
+## Finding work
+
+Pick an open issue labelled `good first issue` (beginner-friendly) or any issue for your area (`frontend`, `backend`, `ml`). Comment "I'll take this" and wait for it to be assigned to you before starting. Check the issue's **Depends on** line first. One open issue per person is plenty.
 
 ## Development Setup
 
+**ML service (Python 3.12)**
+
 ```bash
 python -m venv .venv
-source .venv/bin/activate
-pip install -r backend/requirements.txt
-pip install -r ml/requirements.txt
-pip install -r llm/requirements.txt
-
-cd frontend/react-app
-npm install
+source .venv/bin/activate        # Windows: .venv\Scripts\activate
+pip install -r ml/requirements-dev.txt
+PYTHONPATH=. pytest
 ```
 
-Copy `.env.example` to `.env` and fill in local credentials as needed.
+**Backend (Java 21, Gradle)** and **frontend (Node 22)**: see `backend/README.md` and `frontend/README.md` once scaffolded.
+
+Copy `.env.example` to `.env` for local settings.
 
 ## Branch Naming
-
-Use short, descriptive branch names:
 
 - `feature/<short-description>`
 - `fix/<short-description>`
@@ -28,47 +30,32 @@ Use short, descriptive branch names:
 
 ## Commit Messages
 
-Use conventional commit style:
+Conventional commits: `feat: add opportunity ranking endpoint`, `fix: handle missing transaction amount`, `docs: update dataset setup steps`, `test: add life stage agent tests`.
 
-- `feat: add opportunity ranking endpoint`
-- `fix: handle missing transaction amount`
-- `docs: update dataset setup steps`
-- `test: add life stage agent tests`
-
-## Running Tests
+## Before opening a pull request
 
 ```bash
-pytest
+black ml llm tests && isort ml llm tests      # Python
+pytest                                         # Python tests
+./gradlew build                                # backend (once scaffolded)
+npm run lint && npm run build                  # frontend (once scaffolded)
 ```
 
-Run formatting before opening a pull request:
-
-```bash
-black backend ml llm tests
-isort backend ml llm tests
-cd frontend/react-app && npm run format
-```
-
-## Opening a Pull Request
-
-1. Keep pull requests focused.
-2. Include a clear summary and testing notes.
-3. Link related issues.
-4. Add or update tests for changed behavior.
-5. Request review once CI passes.
+1. Keep pull requests focused on one issue and link it (`Closes #123`).
+2. Add or update tests for changed behavior.
+3. If you change an API field, update `ml/service/schemas.py` (or the Spring DTO) **and** `docs/READMEs/api_reference.md` in the same PR.
+4. Request review once CI passes.
 
 ## Adding a New Agent
 
-1. Create a new module in `ml/agents/`.
-2. Add a class with a short docstring describing the ML approach.
-3. Implement a `predict()` method with typed inputs and outputs.
-4. Wire the agent into the backend only after the interface is stable.
-5. Add focused tests under `tests/ml/`.
+1. Create a module in `ml/agents/` with a class that follows the `Agent` protocol in `ml/agents/base.py`.
+2. Handle missing (`None`) features without raising.
+3. Add focused tests under `tests/ml/`.
+4. Wire it into `/score` only after the interface is stable.
 
 ## Code Style
 
-- Python: `black` and `isort`
-- Frontend: `prettier`
-- Keep functions small and names domain-specific.
-- Prefer explicit schemas for API boundaries.
-
+- Python: `black` and `isort`; type hints on public functions.
+- Java: Spotless / Google Java Format (set up by the backend issues).
+- Frontend: ESLint and Prettier, TypeScript strict.
+- Keep functions small and names domain-specific. Prefer explicit schemas at service boundaries.

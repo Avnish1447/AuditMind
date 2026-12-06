@@ -1,86 +1,42 @@
 # Technical Architecture
 
-## Backend
+## Services
 
-Python is the backend language. The primary libraries are FastAPI, Pandas, and NumPy.
+| Service | Stack | Responsibility |
+| --- | --- | --- |
+| Frontend | Next.js (App Router), TypeScript, Tailwind | RM dashboard. Talks only to the Spring backend. |
+| Backend | Spring Boot 3, Java 21, JPA, Flyway, Postgres | Public REST API, customer data, recommendation and feedback persistence. Calls the ML service. |
+| ML service | Python 3.12, FastAPI, pandas, CatBoost | Stateless `/score` and `/explain`. No database access. |
 
-FastAPI provides the API surface for health checks, prediction, explanation, and RM feedback. Pandas and NumPy support ingestion, data transformations, and lightweight feature calculation in service code.
+Design decisions:
+
+- **The ML service is stateless.** Spring loads a customer's features from Postgres and sends them in the `/score` request. This keeps the ML side easy to test and swap, and means only one service owns the database.
+- **Spring owns identity.** Recommendation ids are generated and stored by Spring; the ML service never sees them.
+- **Contracts are versioned in this repo.** `ml/service/schemas.py` and [api_reference.md](api_reference.md) are the source of truth. Changing either means changing both, plus the Spring DTOs, in one PR.
 
 ## ML Layer
 
-The primary model is CatBoost: https://catboost.ai/
-
-CatBoost is the first choice because the system primarily works with structured tabular data and categorical values. It is well suited to banking data with mixed numeric and categorical features.
-
-TabPFN is the fallback option when the dataset is small. XGBoost, LightGBM, and Logistic Regression are included as baseline or add-on models.
-
-## Recommendation System
-
-The recommendation system is hybrid:
-
-- Rule-based eligibility and business logic
-- ML prediction scores
-- Ranking layer
-
-The ranking layer can use collaborative filtering, content-based filtering, and hybrid recommendation approaches.
-
-## AI Agent Layer
-
-Agent and implementation examples:
-
-- Spending Trend Agent: time series plus feature engineering
-- Life Stage Agent: classification model
-- Financial Capability Agent: regression model
-- Opportunity Detection Agent: ranking model
-
-Each agent owns one recommendation signal and exposes a predictable interface for scoring customer context.
+1. **Feature engineering** (`ml/feature_engineering`): transactions + customer profile -> customer-level features.
+2. **Eligibility rules**: hard business rules (age, income, existing holdings) filter products before scoring.
+3. **Scoring**: CatBoost is the primary model (tabular, categorical-friendly). Logistic Regression is the baseline every model must beat. TabPFN, XGBoost and LightGBM are optional (`ml/requirements-extra.txt`).
+4. **Agents** (`ml/agents`): each agent owns one signal (spending trend, life stage, financial capability, opportunity). They converge on the `Agent` protocol in `ml/agents/base.py`.
+5. **Ranking** (`ml/ranking`): orders eligible products by score, with business priority as tie-breaker.
+6. **Reason codes**: each recommendation carries machine-readable reasons (e.g. `high_travel_spend`). SHAP is the planned source.
 
 ## LLM Layer
 
-Option 1: Groq plus LLaMA or Mixtral. This is fast and available within a free tier.
+The LLM **only rewords reason codes** into an explanation and RM pitch. It must not introduce facts that are not in the reason codes. A deterministic template (`llm/templates.py`) is the default and the fallback when no API key is configured or the provider fails.
 
-Option 2: Hugging Face plus open models. This is entirely open source and can run locally.
+Providers: Groq (LLaMA / Mixtral, free tier) and Hugging Face open models (local). RAG (`llm/rag`) is deferred.
 
-Potential models:
+## Data
 
-- Gemma 4
-- LLaMA 3 8B
-- Mixtral 8x7B
-- Phi-3 lightweight
+PostgreSQL only. Training data comes from a seeded synthetic generator because no public dataset has product-uptake labels; see [synthetic_data_spec.md](synthetic_data_spec.md). The Kaggle datasets are used only for realism checks of the transaction feature pipeline.
 
-RAG can be added to ground explanations in retrieved policy, product, and customer evidence.
+## Hosting targets
 
-Example prompt:
+Backend and ML: Render / Railway. Frontend: Vercel. LLM: Groq or local.
 
-> Customer earns INR 8L/year, spends heavily on travel, has no credit card. Model predicts 78% probability of credit card uptake. Explain WHY and suggest how RM should pitch.
+## Out of MVP scope (see roadmap)
 
-## Data Stack
-
-The first-choice database is PostgreSQL. The second-choice optional database is MongoDB.
-
-## Frontend
-
-The primary frontend target is React plus Tailwind. Streamlit is included as a fallback for extremely simple demos.
-
-## Hosting
-
-- Backend plus ML: Render free tier, Railway, Supabase
-- Model: Groq, Hugging Face Spaces, local runtime
-- Frontend: Vercel
-
-## Tentative System Flow
-
-Raw Banking Data (Postgres) -> Feature Engineering -> ML Models (CatBoost etc.) -> Prediction Scores -> Ranking Engine -> LLM Explanation Layer -> RM Dashboard
-
-## Potential Features To Add
-
-- Multi-Armed Bandits: real-time learning and adaptive recommendations
-- Feedback Loop: RM feedback improves model quality
-- Explainability: SHAP values plus LLM explanation
-- Conversational Layer: questions such as "Why recommend loan to this customer?"
-
-## Testing Datasets
-
-- https://www.kaggle.com/datasets/abutalhadmaniyar/bank-statements-dataset
-- https://www.kaggle.com/datasets/valakhorasani/bank-transaction-dataset-for-fraud-detection
-
+Multi-armed bandits, retraining from feedback, conversational Q&A, RAG, MongoDB.

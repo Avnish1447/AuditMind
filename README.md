@@ -2,38 +2,37 @@
     AuditMind: An AI-Driven Cross-Sell Recommendation System for Intelligent Banking
 </h1>
 
-
 [![Contributions welcome](https://img.shields.io/badge/contributions-welcome-brightgreen.svg)](CONTRIBUTING.md)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
-A hybrid recommendation system for Relationship Managers (RMs) in banking, combining rule-based logic, ML predictions, and an LLM explanation layer. The system takes raw banking/transaction data, engineers features, runs it through specialized ML agents (spending trend, life stage, financial capability, opportunity detection), ranks opportunities, and produces a natural-language explanation + pitch suggestion for the RM dashboard.
+A hybrid recommendation system for Relationship Managers (RMs) in banking, combining rule-based eligibility, ML scoring, and an explanation layer. For each customer it ranks product opportunities (credit card, term deposit, personal loan), says **why**, and suggests how the RM should pitch.
+
+> **Status: early scaffold.** Contracts and structure are in place; most logic is stubbed. Work is tracked in GitHub issues (labels: `frontend`, `backend`, `ml`, `good first issue`).
 
 ## Architecture
 
 ```mermaid
-flowchart TD
-    A["Raw Banking Data (Postgres)"] --> B["Feature Engineering"]
-    B --> C["ML Models (CatBoost etc.)"]
-    C --> D["Prediction Scores"]
-    D --> E["Ranking Engine"]
-    E --> F["LLM Explanation Layer"]
-    F --> G["RM Dashboard"]
+flowchart LR
+    UI["Next.js dashboard"] --> API["Spring Boot API"]
+    API --> DB[("PostgreSQL")]
+    API --> ML["Python ML service (FastAPI)"]
+    ML --> FE["Features + eligibility rules"]
+    FE --> M["CatBoost scoring"]
+    M --> R["Ranking + reason codes"]
+    R --> L["Explanation (template / LLM)"]
 ```
 
-## Tech Stack
-
-| Layer | Technology |
-| --- | --- |
-| Backend | Python, FastAPI, Pandas, NumPy |
-| ML models | CatBoost, TabPFN, XGBoost, LightGBM, Logistic Regression |
-| Recommendation | Rule-based + ML prediction + collaborative/content-based ranking |
-| AI agents | Spending Trend, Life Stage, Financial Capability, Opportunity Detection |
-| LLM | Groq, Hugging Face open models, RAG-ready interface |
-| Database | PostgreSQL primary, MongoDB optional |
-| Frontend | React + Tailwind, Streamlit fallback |
-| Hosting targets | Render, Railway, Supabase, Groq, Hugging Face Spaces, Vercel |
+| Component | Dir | Stack | Owns |
+| --- | --- | --- | --- |
+| Frontend | `frontend/` | Next.js, TypeScript, Tailwind | RM dashboard |
+| Backend | `backend/` | Spring Boot, Java 21, Postgres, Flyway | Public API, customers, recommendation and feedback lifecycle |
+| ML service | `ml/` | Python, FastAPI, CatBoost, pandas | Feature engineering, scoring, ranking (stateless) |
+| LLM layer | `llm/` | Python, Groq / Hugging Face | Wording explanations from model reason codes |
+| Data | `data/` | Synthetic generator + Kaggle samples | See [synthetic data spec](docs/READMEs/synthetic_data_spec.md) |
 
 ## Quickstart
+
+Only the ML service is runnable today.
 
 ```bash
 git clone https://github.com/VIT-Bhopal-AI-Innovators-Hub/AuditMind.git
@@ -41,44 +40,26 @@ cd AuditMind
 cp .env.example .env
 
 python -m venv .venv
-source .venv/bin/activate
-pip install -r backend/requirements.txt
-pip install -r ml/requirements.txt
-pip install -r llm/requirements.txt
+source .venv/bin/activate          # Windows: .venv\Scripts\activate
+pip install -r ml/requirements-dev.txt
 
-cd backend
-uvicorn app.main:app --reload
+PYTHONPATH=. pytest                # run tests
+PYTHONPATH=. uvicorn ml.service.main:app --reload --port 8001
 ```
 
-In another terminal:
+Windows PowerShell: `$env:PYTHONPATH="."` instead of the inline variable.
 
-```bash
-cd frontend/react-app
-npm install
-npm run dev
-```
-
-For a quick Python demo:
-
-```bash
-streamlit run frontend/streamlit-app/app.py
-```
-
-Local Docker services:
-
-```bash
-docker compose up --build
-```
+Docker (Postgres + ML service): `docker compose up --build`
 
 ## Documentation
 
-- [Architecture](docs/architecture.md)
-- [System Flow](docs/system_flow.md)
-- [Roadmap](docs/roadmap.md)
-- [API Reference](docs/api_reference.md)
+- [Architecture](docs/READMEs/architecture.md)
+- [System Flow](docs/READMEs/system_flow.md)
+- [API Reference](docs/READMEs/api_reference.md)
+- [Synthetic Data Spec](docs/READMEs/synthetic_data_spec.md)
+- [Roadmap](docs/READMEs/roadmap.md)
 - [Data Setup](data/README.md)
 
 ## Contributing
 
 Please read [CONTRIBUTING.md](CONTRIBUTING.md) before opening an issue or pull request.
-
