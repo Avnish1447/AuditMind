@@ -2,22 +2,26 @@ name: Frontend CI
 
 on:
   pull_request:
+    paths: ["frontend/**"]
   push:
     branches: [main]
+    paths: ["frontend/**"]
 
 jobs:
   build-frontend:
     runs-on: ubuntu-latest
+    # Skips cleanly until the Next.js app is scaffolded.
+    if: hashFiles('frontend/package.json') != ''
     defaults:
       run:
-        working-directory: frontend/react-app
+        working-directory: frontend
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
-      - name: Install dependencies
-        run: npm install
-      - name: Build
-        run: npm run build
-
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run build

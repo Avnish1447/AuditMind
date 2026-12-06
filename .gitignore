@@ -9,10 +9,12 @@ venv/
 htmlcov/
 .coverage
 
-# Node
+# Node / Next.js
 node_modules/
 dist/
 build/
+.next/
+out/
 .vite/
 npm-debug.log*
 yarn-debug.log*
@@ -36,6 +38,14 @@ data/processed/*
 *.onnx
 models/artifacts/
 ml/artifacts/
+
+# Java / Spring Boot
+target/
+.gradle/
+build/
+*.class
+*.jar
+!gradle/wrapper/gradle-wrapper.jar
 
 # Notebooks
 .ipynb_checkpoints/
