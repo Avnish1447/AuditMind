@@ -2,7 +2,7 @@
     AuditMind: An AI-Driven Cross-Sell Recommendation System for Intelligent Banking
 </h1>
 
-[![Contributions welcome](https://img.shields.io/badge/contributions-welcome-brightgreen.svg)](CONTRIBUTING.md)
+[![Contributions: club members only](https://img.shields.io/badge/contributions-club%20members%20only-blue.svg)](CONTRIBUTING.md)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
 A hybrid recommendation system for Relationship Managers (RMs) in banking, combining rule-based eligibility, ML scoring, and an explanation layer. For each customer it ranks product opportunities (credit card, term deposit, personal loan), says **why**, and suggests how the RM should pitch.
@@ -62,4 +62,4 @@ Docker (Postgres + ML service): `docker compose up --build`
 
 ## Contributing
 
-Please read [CONTRIBUTING.md](CONTRIBUTING.md) before opening an issue or pull request.
+This is an internal project of the AI Innovators Hub at VIT Bhopal, and we do not accept contributions from outside the club. Members should read [CONTRIBUTING.md](CONTRIBUTING.md) before claiming an issue or opening a pull request.

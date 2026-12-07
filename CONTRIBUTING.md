@@ -1,6 +1,8 @@
 # Contributing
 
-Thanks for helping build AuditMind.
+AuditMind is an internal project of the **AI Innovators Hub at VIT Bhopal**. The repository is public so that others can read it, but **we do not accept contributions from outside the club**. Issues are for club members to claim, and pull requests or issue claims from non-members will be closed.
+
+If you are a club member, thanks for helping build AuditMind. The rest of this guide is for you.
 
 ## Finding work
 
