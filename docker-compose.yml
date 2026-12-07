@@ -22,7 +22,7 @@ services:
       - "8001:8001"
 
   # backend (Spring Boot, port 8080) and frontend (Next.js, port 3000) services are
-  # added by their scaffolding issues; see issues/.
+  # added by their scaffolding issues; see the GitHub issues.
 
 volumes:
   postgres_data:
